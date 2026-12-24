@@ -1,0 +1,11 @@
+/** Bundle the static GitHub Pages entry point for offline use. */
+import {readFileSync, writeFileSync} from 'node:fs'
+
+const read = (file, encoding = 'utf8') => readFileSync(new URL(file, import.meta.url), encoding)
+const html = read('index.html')
+  .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, file) => '<style>' + read(file) + '</style>')
+  .replace(/<script src="([^"]+)"><\/script>/g, (_, file) => '<script>' + read(file) + '</script>')
+  .replace(/src="([^"]+\.jpg)"/g, (_, file) => 'src="data:image/jpeg;base64,' + read(file, 'base64') + '"')
+
+writeFileSync('Cove.html', html)
+console.log('Created Cove.html')

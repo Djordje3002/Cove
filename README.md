@@ -1,0 +1,93 @@
+# Cove · Interactive pool designer
+
+[**Open the live designer**](https://djordje3002.github.io/Cove/) · [Run locally](#run-locally) · [How the water works](#how-the-water-works)
+
+Cove lets you design a swimming pool on a Mediterranean terrace and watch it take shape. Tap the water to send ripples across the surface, switch to dusk to inspect the lighting, or replay construction from the first outline to the final fill.
+
+[![Sunlight refracting through the pool water texture used by Cove](water.jpg)](https://djordje3002.github.io/Cove/)
+
+## Try a design
+
+1. Start with the default **8 × 4 m** rectangle. Choose **Rounded** and drag the length slider to see the walls, steps and water move together.
+2. Open **Finish** and pair **Jade** with **Limestone**. Switch to **Extras** and turn on the massage jets.
+3. Select the moon to see how the underwater lights change the look of the pool. Use the expand control to hide the designer, then press **Esc** to return.
+4. Scroll to **How we build** to watch the construction sequence. Pause it or select a stage to inspect the excavation, shell, waterproofing or fill.
+5. In **Pool care**, move from June to December to see the cover close and read the seasonal guidance.
+6. Return to **Pool designer** and select **View my design → Download design** for a JPEG with the preview, dimensions, materials, extras and estimate.
+
+## The same terrace in two lighting conditions
+
+| Day | Dusk |
+| --- | --- |
+| ![Sunlit terrace with limestone paving and an olive tree](villa.jpg) | ![Terrace at blue hour with warm architectural lighting](night.jpg) |
+
+These are the background images. The browser draws the pool over the paving, so every combination uses the same pair of villa images.
+
+## Design options
+
+| Control | Choices |
+| --- | --- |
+| Shape | Rectangle, rounded rectangle, oval or L-shape |
+| Length | 5–12 m in 0.5 m steps |
+| Width | 2.5–6 m in 0.5 m steps |
+| Depth | 1–2 m in 0.1 m steps |
+| Interior | Lagoon, Cobalt, Jade or Slate |
+| Coping | Travertine, Limestone or Basalt |
+| Extras | Entry steps, underwater lights, massage jets and automatic cover |
+
+**Save design** stores one configuration in the current browser using `localStorage`. Saving again replaces it. To keep several versions or share a design, download each one as a JPEG. The designer runs entirely in the browser and needs no account or API key.
+
+## How the water works
+
+Cove uses vanilla JavaScript and a custom GLSL fragment shader. The scene combines a fixed camera view with a pool rendered in perspective.
+
+- **Shape transitions.** A signed distance function describes each pool outline. The renderer blends their values as you switch shapes and uses the distance to position the coping and waterline.
+- **Sunlight and reflections.** Moving waves distort the reflected villa and the bright patterns on the submerged floor. The shader also accounts for depth, wall shadows, steps and the chosen finish.
+- **Touch and pointer input.** The renderer projects screen coordinates onto the water plane. Up to six recent disturbances spread outward and decay over time.
+- **Construction.** A shared progress value controls excavation depth, materials and water level, so playback uses the pool you designed.
+
+If WebGL is unavailable, the Canvas 2D renderer draws a simplified version. With reduced motion enabled, Cove skips automatic construction playback and stops continuous wave movement.
+
+## Run locally
+
+Clone the repository and serve its root with any static HTTP server. For example, with Git and Python 3 installed, run the following commands.
+
+```sh
+git clone https://github.com/Djordje3002/Cove.git
+cd Cove
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). There are no packages to install and no build step for the live site.
+
+### Create an offline copy
+
+With Node.js 18 or newer, run the following command in the repository root.
+
+```sh
+node build.mjs
+```
+
+Open the resulting `Cove.html` directly in a browser. The script embeds the styles, scripts and all three images in a single file. For development, use the local server so the WebGL textures load from the same origin.
+
+## Project files
+
+| File | Responsibility |
+| --- | --- |
+| [index.html](index.html) | Page structure, controls, logo and dialogs |
+| [style.css](style.css) | Desktop and mobile layouts, transitions and motion preferences |
+| [app.js](app.js) | Design options, estimates, construction playback, storage and JPEG export |
+| [engine.js](engine.js) | Perspective projection, shader code, frame updates and pointer ripples |
+| [fallback.js](fallback.js) | Canvas 2D rendering for devices without WebGL |
+| [build.mjs](build.mjs) | Optional offline HTML packager |
+| [villa.jpg](villa.jpg), [night.jpg](night.jpg), [water.jpg](water.jpg) | AI-generated terrace views and water texture |
+
+## Publish with GitHub Pages
+
+This repository serves the root of `main`. In **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/(root)**, then save. Keep the asset paths relative so the site also works under a project URL. Push changes to the same branch to update the demo.
+
+## Scope and estimates
+
+The preview scales the pool to fit the screen. Use the dimension labels for measurements. The installation estimate combines sample UK rates with approximate surface area, depth, shape, materials and extras. The heating example uses a fixed annual rate per square metre and a lower rate when a cover is selected. The seasonal animation demonstrates a cover independently of that selection.
+
+All costs are illustrative. A real project needs a site survey, engineering plans and local pricing.
