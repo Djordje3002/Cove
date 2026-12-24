@@ -108,7 +108,7 @@ void main(){
  vec2 bend=wet*w*vec2(.023,.027);
  vec2 floorP=plane(mix(depth,level+(depth-level)*.48,fill))+bend;
  float df=sdf(floorP);
- float wall=smoothstep(-.04,.04,df);
+ float wall=smoothstep(-.12,.09,df);
  float raw=1.-smoothstep(1.2,1.94,phase);
  float finish=smoothstep(2.35,2.98,phase);
  vec3 dry=mix(mix(vec3(.71,.71,.69),vec3(.42,.3,.22),raw),mix(vec3(.96),tile,.33),finish);
@@ -125,11 +125,14 @@ void main(){
  float stepLight=1.17-stepN*.068-.24*riser;
  dry*=mix(shade,stepLight,steps)-grid*.065+grain*(.055+.2*raw);
  dry*=mix(vec3(1.),vec3(.41,.46,.67),dusk);
- vec2 tex=coord*vec2(.235,.34)+w*.009;
+ // Move the light pattern independently from the surface reflection.
+ vec2 swell=waves(surface*.49+vec2(time*.053,-time*.034));
+ vec2 tex=coord*vec2(.235,.34)+w*.006+swell*.008;
  vec3 caustic=texture2D(water,abs(fract(tex*.5+.28)*2.-1.)).rgb;
  float shine=caustic.r*.76+caustic.g*.24;
+ shine*=.93+.11*swell.y;
  vec3 pool=mix(tile,tile*vec3(.36,.63,.81),sat((depth-.85)*.68));
- pool*=mix(.76+.32*shade,.40+.22*shade,wall);
+ pool*=mix(.76+.32*shade,.54+.29*shade,wall);
  pool*=.94+.23*(surface.y/size.y);
  pool+=vec3(.6,.86,.93)*(shine-.32)*.6;
  pool+=.016*grain-.034*grid;
@@ -149,6 +152,9 @@ void main(){
  float fresnel=sat(.31-.24*surface.y/size.y+.065*w.y);
  pool=mix(pool,reflected,fresnel*(.86+dusk*.27));
  pool+=vec3(1.,.99,.93)*pow(sat((w.x*.7+w.y*.46)*.54),9.)*.64*(1.-dusk*.92);
+ float sunStripe=exp(-pow(abs(surface.x+size.x*.32+.12*surface.y),2.)*.68);
+ float sparkle=smoothstep(1.2,1.82,w.y+.23*swell.x+.16*sin(71.*surface.y+w.x));
+ pool+=vec3(1.,.97,.8)*sparkle*sunStripe*.58*(1.-dusk);
  pool+=foam;
  pool+=.22*exp(-abs(border+w.y*.008)*98.);
  vec3 outCol=mix(dry,pool,wet);
@@ -222,17 +228,17 @@ function project(x,z,h=0){
 function frame(now){
  const dt=Math.min(.06,Math.max(0,(now-prev)*.001));prev=now
  if(!reduce.matches)clock+=dt
- let mix=1-Math.exp(-dt*7)
+ let mix=1-Math.exp(-dt*8)
  if(reduce.matches)mix=1
  for(let k in current){
    const v=target[k]-current[k]
-   current[k]=Math.abs(v)<.0001?target[k]:current[k]+v*(k==='phase'&&!reduce.matches?1-Math.exp(-dt*4.2):mix)
+   current[k]=Math.abs(v)<.0001?target[k]:current[k]+v*(!reduce.matches && (k==='phase'||k==='dusk'||k==='cover')?1-Math.exp(-dt*3.8):mix)
  }
  const {len,wid,depth,dusk,phase,cover,full,stairs,lamps,jets}=current
  const f=available+(1-available)*full
- const sx=f*.099/Math.max(1,len/8.25,Math.pow(wid/4,.39))
- const sy=(small?.071:.066)/Math.max(1,wid/4.15)
- cam=[f*.53,.657,sx,sy]
+ const sx=f*.092/Math.max(1,Math.pow(len/8.35,.86),Math.pow(wid/4,.28))
+ const sy=(small?.069:.066)/Math.max(1,Math.pow(wid/4.12,.87))
+ cam=[f*.524,.657,sx,sy]
  form=[len/2,wid/2,.086/Math.max(1,wid/4),-.017*f]
  night.style.opacity=dusk
  const label=(id,x,y)=>{const a=$(id);a.style.left=x+'px';a.style.top=y+'px'}

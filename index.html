@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a303a">
 <title>Cove — Pool Studio</title>
 <meta name="description" content="Design a swimming pool on a Mediterranean terrace. Explore shapes, materials, lighting and animated water with Cove.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div id="stage">
@@ -37,10 +37,21 @@
 <button id="menu" class="white icon" aria-label="Navigation" aria-expanded="false"><i data-icon="menu"></i></button></div>
 </header>
 <main>
-<section id="design">
+<section id="design" aria-label="Pool designer">
+<div class="snap" id="shape-step" aria-hidden="true"></div>
+<div class="snap" id="finish-step" aria-hidden="true"></div>
+<div class="snap" id="extras-step" aria-hidden="true"></div>
+<div class="pin">
 <div class="panel glass">
 <div class="row between"><h1>Design your pool</h1><button class="icon" id="reset" title="Reset design" aria-label="Reset design"><i data-icon="reset"></i></button></div>
-<div class="tabs"><button class="on">Shape</button><button>Finish</button><button>Extras</button></div>
+<div class="tabs" role="group" aria-label="Pool design steps">
+  <button aria-controls="shape"><span>1</span>Shape</button>
+  <div class="track"></div>
+  <button aria-controls="finish"><span>2</span>Finish</button>
+  <div class="track"></div>
+  <button aria-controls="extras"><span>3</span>Extras</button>
+</div>
+<div class="sr" id="announcement" role="status"></div>
 <div class="contents">
 <div class="pane" id="shape">
 <div class="shapes">
@@ -56,7 +67,8 @@
 </div>
 <div class="total"><div class="row">Estimated cost <button id="info" aria-label="About the estimate"><i data-icon="info"></i></button></div>
 <strong class="price"></strong></div>
-<button id="review" class="primary">View my design</button>
+<button id="review" class="primary">Continue to finish</button>
+</div>
 </div>
 </section>
 <section id="build">
@@ -81,11 +93,11 @@
 <button class="glass icon" title="Show dimensions" aria-label="Show dimensions" id="ruler" aria-pressed="true"><i data-icon="ruler"></i></button>
 <button class="glass icon" title="Expand preview" aria-label="Expand preview" id="expand"><i data-icon="expand"></i></button>
 </div>
-<button id="scroll"><i data-icon="mouse"></i><span>Scroll to explore</span></button>
+<button id="scroll"><i data-icon="mouse"></i><span>Scroll to finish</span></button>
 <footer><button data-go="0" class="logo"><svg><use href="#mark"/></svg>Cove</button><span>Pool design studio</span><button id="faq2">Frequently asked questions</button><button id="return" data-go="0">Back to top</button></footer>
 <dialog><div class="row between"><h2 id="title"></h2><button id="close" class="icon" aria-label="Close"><i data-icon="close"></i></button></div><div id="body"></div></dialog>
 <div id="toast" role="status"></div>
-<script src="engine.js"></script>
+<script src="engine.js?v=2"></script>
 <script src="fallback.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body></html>

@@ -32,12 +32,32 @@ function load(d){if(valid(d))for(const k in defaults)data[k]=d[k]}
 try{const d=JSON.parse(localStorage.getItem(key));if(valid(d)){saved=d;load(d)}}catch{}
 try{const code=location.hash.slice(1);if(code.startsWith('pool='))load(JSON.parse(atob(code.slice(5))))}catch{}
 function select(button,active){button.classList.toggle('on',active);button.setAttribute('aria-pressed',active)}
+const designSteps = ['Shape','Finish','Extras']
+const stops = [...$$('.snap'), $('#build'), $('#care')]
+const tabs = $$('.tabs button')
+const panes = $$('.pane')
+let page = 0
 function choose(n){
+ const direction = n < tab ? -1 : 1
+ const moving = n !== tab
+ const restoreFocus = moving && panes[tab].contains(document.activeElement)
  tab=n
- $$('.tabs button').forEach((b,i)=>select(b,n===i))
- $$('.pane').forEach((p,i)=>p.hidden=i!==n)
+ $('#design').style.setProperty('--enter', direction * 20 + 'px')
+ tabs.forEach((button,i)=>{
+  if(i===n) button.setAttribute('aria-current','step')
+  else button.removeAttribute('aria-current')
+  button.classList.toggle('done',i<n)
+ })
+ panes.forEach((pane,i)=>{pane.hidden=i!==n})
+ $('#review').textContent=['Continue to finish','Continue to extras','View my design'][n]
+ if(restoreFocus) tabs[n].focus({preventScroll:true})
+ if(moving){
+  $('#announcement').textContent='Step '+(n+1)+' of 3, '+designSteps[n]
+  $('#design .panel').scrollTop=0
+  ripple(n===1?-.8:1, -.18, 1.1)
+ }
 }
-$$('.tabs button').forEach((b,i)=>b.onclick=()=>choose(i))
+tabs.forEach((button,i)=>button.onclick=()=>scrollToStep(i))
 $$('.shapes button').forEach((b,i)=>b.onclick=()=>{data.shape=i;update();ripple(-1.5,-.35,1.8)})
 for(const [id,name,min,max,stepSize] of ranges){
  let label=document.createElement('label')
@@ -52,7 +72,7 @@ for(const [k,names,colors] of [['tile',finishes,tiles],['rim',rims,stones]]){
  names.forEach((s,i)=>{
   const b=document.createElement('button'),color='rgb('+colors[i].map(x=>Math.round(x*255)).join(',')+')'
   b.innerHTML='<span></span>'+s
-  b.firstChild.style.background=k==='tile'?'linear-gradient(145deg,#fff6,#0001),'+color:'linear-gradient(145deg,#fff2,#0002),'+color
+  b.firstChild.style.setProperty('--tone',color)
   group.append(b)
   b.onclick=()=>{data[k]=i;update();ripple(0,0,1)}
  })
@@ -112,7 +132,7 @@ function notice(msg){
  toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2600)
 }
 $('#reset').onclick=()=>{
- Object.assign(data,defaults);measure=true;dimensions();theme(false);choose(0);update();notice('Design reset')
+ Object.assign(data,defaults);measure=true;dimensions();theme(false);scrollToStep(0);update();notice('Design reset')
 }
 const steps=[
  ['Layout','Mark the pool outline and check the clearances around the terrace.'],
@@ -160,13 +180,23 @@ let menu=$('nav')
 function toggleMenu(show){menu.classList.toggle('open',show);$('#menu').setAttribute('aria-expanded',show)}
 $('#menu').onclick=()=>toggleMenu(!menu.classList.contains('open'))
 document.addEventListener('click',e=>{if(!e.target.closest('header'))toggleMenu(false)})
-function go(n){toggleMenu(false);$$('section')[n].scrollIntoView({behavior:reduce.matches?'instant':'smooth'})}
-$$('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go))
-$('#scroll').onclick=()=>go(Math.min(2,mode+1))
+// Snap positions also drive the buttons and keyboard navigation.
+function scrollToStep(index){
+ toggleMenu(false)
+ stops[index].scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'})
+}
+$$('[data-go]').forEach(b=>b.onclick=()=>scrollToStep([0,3,4][Number(b.dataset.go)]))
+$('#scroll').onclick=()=>scrollToStep(Math.min(4,page+1))
 function onScroll(){
- let scroll=scrollY/$('#design').offsetHeight
- let next=Math.max(0,Math.min(2,Math.round(scroll)))
+ const unit=stops[0].getBoundingClientRect().height
+ if(!unit)return
+ const nextPage=Math.max(0,Math.min(4,Math.round(scrollY/unit)))
  document.body.classList.toggle('end',$('footer').getBoundingClientRect().top<innerHeight-38)
+ if(page===nextPage)return
+ page=nextPage
+ const next=Math.max(0,page-2)
+ if(tab!==Math.min(page,2))choose(Math.min(page,2))
+ $('#scroll span').textContent=['Scroll to finish','Scroll to extras','Explore construction','Explore pool care','Pool care'][page]
  document.body.classList.toggle('last',next===2)
  if(mode===next)return
  mode=next;stopPlayback();measure=mode===0;dimensions()
@@ -181,6 +211,8 @@ function onScroll(){
  }
 }
 window.addEventListener('scroll',onScroll,{passive:true})
+window.addEventListener('resize',onScroll)
+window.addEventListener('pageshow',onScroll)
 const dialog=$('dialog')
 function modal(title,content){
  toggleMenu(false);$('#title').textContent=title;$('#body').innerHTML=content
@@ -190,7 +222,7 @@ $('#close').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.target===dialog){let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}}
 $('#info').onclick=()=>modal('About the estimate','<p>This concept uses sample UK pricing. Your estimate combines a base build cost with the surface area, depth, shape, finishes and extras you choose.</p><p>The range allows for installation differences. A site survey would be needed for a quote.</p>')
 $('#faq').onclick=$('#faq2').onclick=()=>modal('FAQs',[
- ['How do I try a design?','Pick a shape, drag the sliders and try different finishes. Touch the water to create ripples. Use the moon to preview lighting at dusk.'],
+ ['How do I try a design?','Scroll through Shape, Finish and Extras or select a numbered step. Your choices stay in place when you go back. Touch the water to create ripples. Use the moon to preview lighting at dusk.'],
  ['Is the price a quote?','The build and heating figures use illustrative rates in pounds. Actual costs depend on the site, energy tariff and installation details.'],
  ['How accurate is the preview?','The terrace view fits the pool to your screen. Use the dimension labels for measurements. The seasonal view shows an example cover even if it is not in your estimate.'],
  ['Where is my design saved?','Save design keeps your latest selection in this browser. Download a design summary to keep a separate copy.']
@@ -225,7 +257,7 @@ function save(){
  try{localStorage.setItem(key,JSON.stringify(data));saved={...data};notice('Design saved in this browser')}
  catch{summary();$('#store').textContent='Browser storage unavailable';$('#store').disabled=true}
 }
-$('#save').onclick=save;$('#review').onclick=summary
+$('#save').onclick=save;$('#review').onclick=()=>tab<2?scrollToStep(tab+1):summary()
 choose(0);theme(false);season();update();setStep(4);stopPlayback();onScroll();dimensions()
 current={...target}
 start().catch(e=>{console.error(e);notice('Preview unavailable. Reload to try again.')})

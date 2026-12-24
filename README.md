@@ -8,12 +8,14 @@ Cove lets you design a swimming pool on a Mediterranean terrace and watch it tak
 
 ## Try a design
 
+Scroll through **1 · Shape**, **2 · Finish** and **3 · Extras**. Each step has its own scroll position. The pool stays visible while the controls change. Use the numbered buttons to revisit a step or the **Continue** button to advance. Your selections stay with the pool throughout the preview.
+
 1. Start with the default **8 × 4 m** rectangle. Choose **Rounded** and drag the length slider to see the walls, steps and water move together.
 2. Open **Finish** and pair **Jade** with **Limestone**. Switch to **Extras** and turn on the massage jets.
 3. Select the moon to see how the underwater lights change the look of the pool. Use the expand control to hide the designer, then press **Esc** to return.
 4. Scroll to **How we build** to watch the construction sequence. Pause it or select a stage to inspect the excavation, shell, waterproofing or fill.
 5. In **Pool care**, move from June to December to see the cover close and read the seasonal guidance.
-6. Return to **Pool designer** and select **View my design → Download design** for a JPEG with the preview, dimensions, materials, extras and estimate.
+6. Return to **Pool designer**, choose **Extras** and select **View my design → Download design** for a JPEG with the preview, dimensions, materials, extras and estimate.
 
 ## The same terrace in two lighting conditions
 
@@ -38,6 +40,8 @@ These are the background images. The browser draws the pool over the paving, so 
 **Save design** stores one configuration in the current browser using `localStorage`. Saving again replaces it. To keep several versions or share a design, download each one as a JPEG. The designer runs entirely in the browser and needs no account or API key.
 
 ## How the water works
+
+The designer uses a sticky panel with native scroll snapping. Buttons and scrolling share the same positions, so you can move between them without resetting the design.
 
 Cove uses vanilla JavaScript and a custom GLSL fragment shader. The scene combines a fixed camera view with a pool rendered in perspective.
 
