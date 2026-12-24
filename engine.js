@@ -190,6 +190,7 @@ function bindPhoto(img,unit){
 function useScene(n){
  activeScene=n
  if(gl && prog)photos[n].forEach(bindPhoto)
+ backgroundLayers.forEach((layer,i)=>layer.style.opacity=+(n===i+1))
 }
 function setup(){
  if(!gl) return fallback()
@@ -263,7 +264,7 @@ function composeCamera(len,wid,f,corner,overhead){
  cam=[f*.517,.654,sx,sy]
  form=[len/2,wid/2,k,-.006*f*front]
  lens=[c,s,.112*front+.09*corner,overhead]
- if(front>.99999)return
+ if(front)return
  const a=len/2+.29,b=wid/2+.29
  const xx=[],yy=[]
  for(const i of [-a,a])for(const j of [-b,b]){
@@ -275,8 +276,7 @@ function composeCamera(len,wid,f,corner,overhead){
  const tilt=1-.48*corner
  const pixels=Math.min(width*(portrait?.88:.79)/span(xx),height*(.59-.095*corner)/(span(yy)*tilt))
  const ax=pixels/width,ay=pixels*tilt/height
- const angled=[.5-mid(xx)*ax,.51+.071*corner-mid(yy)*ay,ax,ay]
- cam=cam.map((v,i)=>v*front+angled[i]*(1-front))
+ cam=[.5-mid(xx)*ax,.51+.071*corner-mid(yy)*ay,ax,ay]
 }
 function backgroundRect(img,scene,w,h){
  const top=scene?0:-.115*h,wh=scene?h:1.12*h
@@ -291,14 +291,15 @@ function frame(now){
  if(reduce.matches)mix=1
  for(let k in current){
    const v=target[k]-current[k]
-   current[k]=Math.abs(v)<.0001?target[k]:current[k]+v*(!reduce.matches && (['phase','dusk','cover','corner','overhead','full'].includes(k))?1-Math.exp(-dt*3.8):mix)
+   current[k]=Math.abs(v)<.0001?target[k]:current[k]+v*(!reduce.matches && (['phase','dusk','cover'].includes(k))?1-Math.exp(-dt*3.8):mix)
  }
- const {len,wid,depth,dusk,phase,cover,full,stairs,lamps,jets}=current
- const f=available+(1-available)*full
- composeCamera(len,wid,f,current.corner,current.overhead)
+ renderScene()
+ requestAnimationFrame(frame)
+}
+function renderScene(){
+ const {len,wid,depth,dusk,phase,cover,stairs,lamps,jets}=current
+ composeCamera(len,wid,target.full?1:available,+(activeScene===1),+(activeScene===2))
  for(const pair of photos)pair[1].style.opacity=dusk
- backgroundLayers[0].style.opacity=current.corner/Math.max(1-current.overhead,.0001)
- backgroundLayers[1].style.opacity=current.overhead
  const label=(id,x,y)=>{const a=$(id);a.style.left=x+'px';a.style.top=y+'px'}
  let a=project(current.s3*-.59*len/2,wid/2),b=project(-len/2,0)
  const dx=lens[1]*26,dy=lens[0]*23
@@ -312,7 +313,7 @@ function frame(now){
    gl.viewport(0,0,canvas.width,canvas.height)
    gl.clear(gl.COLOR_BUFFER_BIT)
    gl.enable(gl.SCISSOR_TEST)
-   gl.scissor(0,0,canvas.width,Math.ceil(canvas.height*(current.corner+current.overhead>.001?1:.59)))
+   gl.scissor(0,0,canvas.width,Math.ceil(canvas.height*(activeScene?1:.59)))
    gl.uniform4fv(loc.camera,cam);gl.uniform4fv(loc.form,form);gl.uniform4fv(loc.shape,shape)
    gl.uniform4f(loc.opts,depth,0,0,0);gl.uniform4f(loc.light,dusk,lamps,stairs,jets)
    gl.uniform3fv(loc.tile,tile);gl.uniform3fv(loc.stone,stone)
@@ -322,7 +323,6 @@ function frame(now){
    gl.uniform1f(loc.time,clock);gl.uniform1f(loc.phase,phase);gl.uniform1f(loc.cover,cover);gl.uniform4fv(loc.drops,drops)
    gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST)
  }else drawFlat(shape,tile,stone)
- requestAnimationFrame(frame)
 }
 async function start(){
  await Promise.all([texture,day,night].map(x=>x.decode()))

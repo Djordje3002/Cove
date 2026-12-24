@@ -26,7 +26,7 @@ Select **Views** beside the estimate or **View my design** after Extras. The cov
 | ![Terrace camera background](villa.jpg) | ![Raised corner background](corner.jpg) | ![Overhead background](aerial.jpg) |
 | Front perspective | Elevated view of the steps and walls | Plan view with the selected length and width in proportion |
 
-Each camera uses the same live geometry and its own day and dusk background images. You can switch lighting, show dimensions, and download the current angle from **Design summary**. The view returns to the previous step and cover position when you close it.
+Each camera uses the same live geometry and its own day and dusk background images. Switching views crossfades the complete scene for 180 ms, keeping the pool fixed within each shot. With reduced motion enabled, the switch is immediate. You can switch lighting, show dimensions, and download the current angle from **Design summary**. The view returns to the previous step and cover position when you close it.
 
 ## The same terrace in two lighting conditions
 

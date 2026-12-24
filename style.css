@@ -222,7 +222,6 @@ header{top:16px}
 nav{display:none;top:52px;left:auto;right:0;transform:none;border-radius:20px;padding:8px}
 nav.open{display:block}
 nav button{width:100%;justify-content:start;padding:0 20px}
-#view{transition:height .65s var(--soft)}
 #view img:not([hidden]){object-position:36% 52%}
 .full #view{height:100%}
 .panel{top:auto;bottom:0;left:50%;transform:translateX(-50%);padding:20px 22px;border-radius:26px 26px 0 0;height:min(58svh,540px);min-height:420px;overflow:auto;background:#fffefafa}

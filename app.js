@@ -33,7 +33,7 @@ const names=['Rectangle','Rounded','Oval','L-shape'],finishes=['Lagoon','Cobalt'
 const items=[['stairs','Entry steps',1600,'steps'],['lamps','Underwater lights',1200,'bulb'],['jets','Massage jets',2400,'jet'],['cover','Automatic cover',5200,'cover']]
 const money=v=>'£'+Math.round(v).toLocaleString('en-GB')
 const metres=v=>Number(v.toFixed(1))+' m'
-let target={phase:4,dusk:0,full:0,corner:0,overhead:0},current={},total=0,tab=0,mode=0,step=0,timer=0,saved=null
+let target={phase:4,dusk:0,full:0},current={},total=0,tab=0,mode=0,step=0,timer=0,saved=null
 const key='cove-design-v1'
 function valid(d){return d && ranges.every(([k,n,min,max,s])=>typeof d[k]==='number'&&d[k]>=min&&d[k]<=max&&Math.abs(d[k]/s-Math.round(d[k]/s))<.001)&&[names,finishes,rims].every((v,i)=>v[d[['shape','tile','rim'][i]]]&&Number.isInteger(d[['shape','tile','rim'][i]]))&&items.every(([k])=>typeof d[k]==='boolean')}
 function load(d){if(valid(d))for(const k in defaults)data[k]=d[k]}
@@ -123,21 +123,52 @@ function dimensions(){
  $('#dims').style.opacity=measure?1:0
 }
 $('#ruler').onclick=()=>{measure=!measure;dimensions()}
-let tourState, angle=0, cameraRequest=0
+let tourState, cameraRequest=0, cameraFade
 const cameras=$$('[data-camera]')
-async function setCamera(n){
- const request=++cameraRequest
- try{
-  if(n)await Promise.all(photos[n].map(img=>img.decode()))
-  if(request!==cameraRequest)return
-  useScene(n)
- }catch{
-  notice('View unavailable. Try again.')
-  return
+// Capture the entire outgoing view, so the water and villa fade as one.
+function captureView(){
+ const pool=gl?canvas:ctx.canvas
+ const still=document.createElement('canvas')
+ still.width=pool.width
+ still.height=pool.height
+ const g=still.getContext('2d')
+ if(!g)return
+ const pair=photos[activeScene]
+ const rect=backgroundRect(pair[0],activeScene,still.width,still.height)
+ g.drawImage(pair[0],...rect)
+ if(current.dusk>0){
+  g.globalAlpha=current.dusk
+  g.drawImage(pair[1],...rect)
+  g.globalAlpha=1
  }
- angle=n
- target.corner=+(n===1)
- target.overhead=+(n===2)
+ g.drawImage(pool,0,0)
+ still.setAttribute('aria-hidden','true')
+ return still
+}
+async function setCamera(n,fade=true){
+ const request=++cameraRequest
+ if(n!==activeScene){
+  try{
+   if(n)await Promise.all(photos[n].map(img=>img.decode()))
+  }catch{
+   if(request===cameraRequest)notice('View unavailable. Try again.')
+   return
+  }
+  if(request!==cameraRequest)return
+  cameraFade?.remove()
+  const still=fade && cam && !reduce.matches && view.animate && captureView()
+  useScene(n)
+  if(cam && fade)renderScene()
+  if(still){
+   view.append(still)
+   cameraFade=still
+   const animation=still.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-in-out',fill:'forwards'})
+   animation.onfinish=animation.oncancel=()=>{
+    still.remove()
+    if(cameraFade===still)cameraFade=null
+   }
+  }
+ }
  cameras.forEach((b,i)=>select(b,i===n))
 }
 function openTour(startAngle=0){
@@ -152,12 +183,13 @@ function openTour(startAngle=0){
  document.body.classList.add('full')
  $('#tour').hidden=false
  $('#expand').hidden=true
- setCamera(startAngle)
+ setCamera(startAngle,false)
  $('#leave').focus({preventScroll:true})
 }
 function closeTour(){
  if(!target.full)return
- setCamera(0)
+ cameraFade?.remove()
+ setCamera(0,false)
  target.full=0
  target.cover=tourState.cover
  target.phase=tourState.phase
@@ -180,7 +212,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')closeTour()
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
   e.preventDefault()
-  setCamera((angle+(e.key==='ArrowLeft'?2:1))%3)
+  setCamera((activeScene+(e.key==='ArrowLeft'?2:1))%3)
  }
 })
 let swipe
@@ -190,7 +222,7 @@ window.addEventListener('pointerdown',e=>{
 window.addEventListener('pointerup',e=>{
  if(!swipe||!target.full||dialog.open)return
  const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1]
- if(Math.abs(dx)>Math.max(50,Math.abs(dy)*1.35))setCamera((angle+(dx<0?1:2))%3)
+ if(Math.abs(dx)>Math.max(50,Math.abs(dy)*1.35))setCamera((activeScene+(dx<0?1:2))%3)
  swipe=null
 })
 let toastTimer
