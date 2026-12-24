@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a303a">
 <title>Cove — Pool Studio</title>
 <meta name="description" content="Design a swimming pool on a Mediterranean terrace. Explore shapes, materials, lighting and animated water with Cove.">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="stage">
@@ -14,6 +14,14 @@
     <img id="day" alt="Sunlit stone terrace overlooking a Mediterranean villa" src="villa.jpg">
     <img id="night" alt="" src="night.jpg">
     <img id="texture" hidden alt="" src="water.jpg">
+    <div class="backplate" id="angleCorner">
+      <img id="corner" alt="" src="corner.jpg" fetchpriority="low">
+      <img id="cornerNight" alt="" src="corner-dusk.jpg" fetchpriority="low">
+    </div>
+    <div class="backplate" id="angleAerial">
+      <img id="aerial" alt="" src="aerial.jpg" fetchpriority="low">
+      <img id="aerialNight" alt="" src="aerial-dusk.jpg" fetchpriority="low">
+    </div>
     <canvas id="pool" aria-label="Animated pool preview. Tap the water to make ripples."></canvas>
     <div id="dims"><span id="long"></span><span id="wide"></span></div>
   </div>
@@ -21,6 +29,9 @@
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
+<pattern id="sampleWater" width="38" height="26" patternUnits="userSpaceOnUse">
+<image width="38" height="26" href="water.jpg" preserveAspectRatio="xMidYMid slice"/>
+</pattern>
 <symbol id="mark" viewBox="0 0 44 36">
 <path d="M2 14Q12 -3 22 10T42 6M2 23Q12 6 22 19T42 15M2 32Q12 15 22 28T42 24" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/>
 </symbol>
@@ -66,7 +77,9 @@
 <div class="pane" id="extras" hidden></div>
 </div>
 <div class="total"><div class="row">Estimated cost <button id="info" aria-label="About the estimate"><i data-icon="info"></i></button></div>
-<strong class="price"></strong></div>
+<strong class="price"></strong>
+<button class="view-link" id="inspect" aria-label="Pool views" title="Pool views"><i data-icon="camera"></i>Views</button>
+</div>
 <button id="review" class="primary">Continue to finish</button>
 </div>
 </div>
@@ -74,7 +87,8 @@
 <section id="build">
 <div class="panel glass"><h2>How we build</h2>
 <div id="steps"></div>
-<button class="primary" id="play"><i data-icon="play"></i>Play construction</button>
+<div class="buildActions"><button class="primary" id="play"><i data-icon="play"></i>Play construction</button>
+<button class="primary" id="finished" hidden><i data-icon="camera"></i>View pool</button></div>
 </div>
 </section>
 <section id="care"><div class="panel glass">
@@ -88,16 +102,30 @@
 <button class="primary" data-go="0">Back to designer</button>
 </div></section>
 </main>
+<div id="tour" hidden>
+  <div class="tour-top">
+    <span class="logo"><svg><use href="#mark"/></svg>Cove</span>
+    <div class="row">
+      <button class="white" id="brief"><i data-icon="sheet"></i>Design summary</button>
+      <button class="white icon" id="leave" aria-label="Close pool views"><i data-icon="close"></i></button>
+    </div>
+  </div>
+  <div id="cameras" class="glass" role="group" aria-label="Camera angle">
+    <button data-camera="0"><i data-icon="terrace"></i>Terrace</button>
+    <button data-camera="1"><i data-icon="corner"></i>Corner</button>
+    <button data-camera="2"><i data-icon="aerial"></i>Overhead</button>
+  </div>
+</div>
 <div class="tools">
 <div class="glass switch"><button class="on" title="Day" aria-label="Day" id="sun"><i data-icon="sun"></i></button><button title="Dusk" aria-label="Dusk" id="moon"><i data-icon="moon"></i></button></div>
 <button class="glass icon" title="Show dimensions" aria-label="Show dimensions" id="ruler" aria-pressed="true"><i data-icon="ruler"></i></button>
-<button class="glass icon" title="Expand preview" aria-label="Expand preview" id="expand"><i data-icon="expand"></i></button>
+<button class="glass icon" title="Explore pool views" aria-label="Explore pool views" id="expand"><i data-icon="expand"></i></button>
 </div>
 <button id="scroll"><i data-icon="mouse"></i><span>Scroll to finish</span></button>
 <footer><button data-go="0" class="logo"><svg><use href="#mark"/></svg>Cove</button><span>Pool design studio</span><button id="faq2">Frequently asked questions</button><button id="return" data-go="0">Back to top</button></footer>
 <dialog><div class="row between"><h2 id="title"></h2><button id="close" class="icon" aria-label="Close"><i data-icon="close"></i></button></div><div id="body"></div></dialog>
 <div id="toast" role="status"></div>
-<script src="engine.js?v=2"></script>
-<script src="fallback.js"></script>
-<script src="app.js?v=2"></script>
+<script src="engine.js?v=3"></script>
+<script src="fallback.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body></html>

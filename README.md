@@ -12,10 +12,21 @@ Scroll through **1 · Shape**, **2 · Finish** and **3 · Extras**. Each step ha
 
 1. Start with the default **8 × 4 m** rectangle. Choose **Rounded** and drag the length slider to see the walls, steps and water move together.
 2. Open **Finish** and pair **Jade** with **Limestone**. Switch to **Extras** and turn on the massage jets.
-3. Select the moon to see how the underwater lights change the look of the pool. Use the expand control to hide the designer, then press **Esc** to return.
-4. Scroll to **How we build** to watch the construction sequence. Pause it or select a stage to inspect the excavation, shell, waterproofing or fill.
+3. Select the moon to see how the underwater lights change the look of the pool. Choose **Views** to inspect the finished design, then press **Esc** to return.
+4. Scroll to **How we build** to watch the construction sequence. The five stages advance every 1.7 seconds. Pause playback, select a stage, or choose **View pool** after the fill.
 5. In **Pool care**, move from June to December to see the cover close and read the seasonal guidance.
-6. Return to **Pool designer**, choose **Extras** and select **View my design → Download design** for a JPEG with the preview, dimensions, materials, extras and estimate.
+6. Return to **Pool designer**, choose **Extras** and select **View my design → Design summary → Download design** for a JPEG with the preview, dimensions, materials, extras and estimate.
+
+## Inspect the finished pool
+
+Select **Views** beside the estimate or **View my design** after Extras. The cover opens for inspection. Choose a camera, swipe horizontally or use the left and right arrow keys.
+
+| Terrace | Corner | Overhead |
+| --- | --- | --- |
+| ![Terrace camera background](villa.jpg) | ![Raised corner background](corner.jpg) | ![Overhead background](aerial.jpg) |
+| Front perspective | Elevated view of the steps and walls | Plan view with the selected length and width in proportion |
+
+Each camera uses the same live geometry and its own day and dusk background images. You can switch lighting, show dimensions, and download the current angle from **Design summary**. The view returns to the previous step and cover position when you close it.
 
 ## The same terrace in two lighting conditions
 
@@ -23,7 +34,7 @@ Scroll through **1 · Shape**, **2 · Finish** and **3 · Extras**. Each step ha
 | --- | --- |
 | ![Sunlit terrace with limestone paving and an olive tree](villa.jpg) | ![Terrace at blue hour with warm architectural lighting](night.jpg) |
 
-These are the background images. The browser draws the pool over the paving, so every combination uses the same pair of villa images.
+These are the background images. The browser draws the pool over the paving, so every combination can use the same set of camera backgrounds.
 
 ## Design options
 
@@ -43,7 +54,7 @@ These are the background images. The browser draws the pool over the paving, so 
 
 The designer uses a sticky panel with native scroll snapping. Buttons and scrolling share the same positions, so you can move between them without resetting the design.
 
-Cove uses vanilla JavaScript and a custom GLSL fragment shader. The scene combines a fixed camera view with a pool rendered in perspective.
+Cove uses vanilla JavaScript and a custom GLSL fragment shader. The scene combines three camera projections with a pool rendered in perspective.
 
 - **Shape transitions.** A signed distance function describes each pool outline. The renderer blends their values as you switch shapes and uses the distance to position the coping and waterline.
 - **Sunlight and reflections.** Moving waves distort the reflected villa and the bright patterns on the submerged floor. The shader also accounts for depth, wall shadows, steps and the chosen finish.
@@ -72,7 +83,7 @@ With Node.js 18 or newer, run the following command in the repository root.
 node build.mjs
 ```
 
-Open the resulting `Cove.html` directly in a browser. The script embeds the styles, scripts and all three images in a single file. For development, use the local server so the WebGL textures load from the same origin.
+Open the resulting `Cove.html` directly in a browser. The script embeds the styles, scripts and the image assets in a single file. For development, use the local server so the WebGL textures load from the same origin.
 
 ## Project files
 
@@ -84,7 +95,9 @@ Open the resulting `Cove.html` directly in a browser. The script embeds the styl
 | [engine.js](engine.js) | Perspective projection, shader code, frame updates and pointer ripples |
 | [fallback.js](fallback.js) | Canvas 2D rendering for devices without WebGL |
 | [build.mjs](build.mjs) | Optional offline HTML packager |
-| [villa.jpg](villa.jpg), [night.jpg](night.jpg), [water.jpg](water.jpg) | AI-generated terrace views and water texture |
+| [villa.jpg](villa.jpg), [night.jpg](night.jpg), [water.jpg](water.jpg) | Original terrace images and water texture, generated with AI |
+
+Additional camera backgrounds are stored in `corner.jpg`, `corner-dusk.jpg`, `aerial.jpg` and `aerial-dusk.jpg`.
 
 ## Publish with GitHub Pages
 

@@ -14,6 +14,7 @@ body:has(dialog[open]){overflow:hidden}
 
 footer{scroll-snap-align:end}
 body{font:400 16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:#bfc8cb;margin:0;letter-spacing:-.02em}
+[hidden]{display:none!important}
 button,input{font:inherit;color:inherit;letter-spacing:inherit;border:0;background:none;margin:0;padding:0;cursor:pointer}
 button{font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:40px;transition:color .25s,background .25s,box-shadow .25s, transform .25s;-webkit-tap-highlight-color:transparent}
 button:active{transform:scale(.96)}
@@ -22,7 +23,7 @@ button:hover{background:#092f3810}
 svg,i{display:block;width:21px;height:21px;flex-shrink:0}
 svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 h1,h2,h3,p{margin:0;font-weight:500}
-h1,h2{font-size:clamp(30px,2.35vw,36px);letter-spacing:-.055em;line-height:1.1}
+h1,h2{font-size:clamp(30px,2.27vw,35px);letter-spacing:-.048em;line-height:1.1}
 h3{font-size:23px;letter-spacing:-.04em}
 p{font-weight:400;line-height:1.54;color:#43565d}
 b{font-weight:500}
@@ -73,10 +74,10 @@ section{scroll-snap-align:start;position:relative;height:100svh;pointer-events:n
 @keyframes changeStep{from{opacity:0;transform:translateY(var(--enter,12px))}to{opacity:1;transform:none}}
 @keyframes reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .shapes,.options{gap:8px}
-.shapes button,.options button{flex:1;flex-direction:column;border:1.3px solid #1938492b;background:#ffffff85;border-radius:15px;height:clamp(68px,9vh,84px);font-size:13px;gap:8px}
+.shapes button,.options button{flex:1;flex-direction:column;border:1.3px solid #1938492b;background:#ffffff85;border-radius:15px;height:clamp(69px,9.5vh,90px);font-size:13px;gap:8px}
 .shapes svg{width:34px;height:24px}
-.shapes .on,.options .on,.shapes button:hover,.options button:hover{border-color:#087980;background:linear-gradient(160deg,#e5f7f5,#daeeeb);color:#005f68;box-shadow:inset 0 0 0 .5px var(--sea),0 4px 10px #07514f0b}
-#ranges{display:flex;flex-direction:column;justify-content:space-between;flex:1;padding-top:calc(var(--room)*.96)}
+.shapes .on,.options .on,.shapes button:hover,.options button:hover{border-color:#087980;background:linear-gradient(160deg,#f2fffe,#e2f5f3);color:#005f68;box-shadow:inset 0 0 0 .5px var(--sea),0 4px 10px #07514f0b}
+#ranges{display:flex;flex-direction:column;justify-content:space-between;flex:1;padding-top:calc(var(--room)*.82)}
 #ranges label{display:block}
 .shapes button:hover svg{transform:translateY(-2px)}
 .shapes svg,#reset svg{transition:transform .42s var(--soft)}
@@ -84,7 +85,7 @@ section{scroll-snap-align:start;position:relative;height:100svh;pointer-events:n
 label,.pane .row{font-size:15px;font-weight:500}
 output{font-variant-numeric:tabular-nums;font-size:16px;font-weight:500}
 output span{font-weight:400;color:#57696d;font-size:14px}
-input[type=range]{display:block;width:100%;height:24px;appearance:none;-webkit-appearance:none;background:linear-gradient(to right,#00727a,#0a9391 var(--p),#15394318 var(--p)) center/100% 4px no-repeat;margin:3px 0 0;accent-color:var(--sea)}
+input[type=range]{display:block;width:100%;height:22px;appearance:none;-webkit-appearance:none;background:linear-gradient(to right,#00727a,#0a9391 var(--p),#15394318 var(--p)) center/100% 4px no-repeat;margin:3px 0 0;accent-color:var(--sea)}
 input::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border:4px solid white;box-shadow:0 0 0 1px #16424414,0 2px 6px #0b222c40;background:#087c80;border-radius:50%;transition:transform .2s}
 input::-moz-range-thumb{width:18px;height:18px;border:4px solid white;box-shadow:0 0 0 1px #16424414,0 2px 6px #0b222c40;background:#087c80;border-radius:50%}
 input:active::-webkit-slider-thumb{transform:scale(1.2)}
@@ -153,11 +154,57 @@ summary{cursor:pointer;font-weight:500}
 body.full{overflow:hidden}
 .full :is(main,header,footer,#scroll),.end :is(.tools,#scroll),.last #scroll{opacity:0;visibility:hidden}
 .full .panel{pointer-events:none}
+/* Designer */
+#design .panel{background:linear-gradient(145deg,#fffffff5,#f8fbf9eb);box-shadow:0 25px 66px -16px #1332363d,0 3px 10px #14323810,inset 0 1px white}
+#design .tabs{padding:0 2px}
+.shapes svg{width:42px;height:29px;stroke:#167686;stroke-width:1.2;fill:url(#sampleWater);filter:drop-shadow(0 2px 2px #08444d15)}
+.shapes button:not(.on) svg{opacity:.77}
+.shapes button.on{font-weight:600}
+.shapes button,.options button{box-shadow:0 2px 5px #153c4407}
+.shapes button.on,.options button.on{box-shadow:0 2px 9px #02788010,inset 0 0 0 .5px var(--sea)}
+#ranges .range-name{display:flex;align-items:center;gap:8px}
+.range-name svg{color:#527278;width:17px;height:17px}
+#ranges output{font-size:14px;font-weight:500;padding:3px 10px;background:#edf3f2;border-radius:8px;line-height:1.4;min-width:60px;text-align:center;color:#103941}
+#ranges output span{font-size:13px}
+#ranges label:focus-within output{color:var(--sea);background:#daf2ef}
+#ranges input{margin:1px 0 0}
+#design .total{position:relative}
+.view-link{border:1px solid #0c43432e;color:#17464a;height:36px;gap:7px;background:#ffffff82;padding:0 12px;font-size:14px;position:absolute;right:0;bottom:2px}
+.view-link:hover{background:#e2f6f3;border-color:#91c8c2}
+.view-link :is(i,svg){width:17px;height:17px}
+.price{font-variant-numeric:tabular-nums;letter-spacing:-.044em;font-size:clamp(23px,1.8vw,28px)}
+#design .primary{background:linear-gradient(105deg,#0d6067,#0a3d4a);border-radius:16px;box-shadow:0 4px 12px #134a5121}
+#design .primary:hover{transform:translateY(-1px)}
+.buildActions{display:flex;gap:10px}
+#play:has(+ #finished:not([hidden])){background:#143e4310;color:var(--ink);font-size:14px;line-height:1.08;padding:0 8px}
+#finished{font-size:15px}
+#steps .on{background:#e8f4f180;border-color:transparent;border-radius:14px;padding-inline:12px}
+#steps .on+button{border-color:transparent}
+#steps .on .row:before{box-shadow:0 0 0 4px #15888614}
+
+/* Inspection cameras */
+.backplate{position:absolute;inset:0;opacity:0}
+#view .backplate img:not([hidden]){height:100%;top:0;object-position:center}
+#view .backplate img+img{opacity:0}
+#tour{position:fixed;inset:0;pointer-events:none;z-index:4}
+#tour button{pointer-events:auto}
+.tour-top{display:flex;align-items:center;justify-content:space-between;position:absolute;left:var(--pad);right:var(--pad);top:clamp(18px,3.6vh,44px)}
+.tour-top .logo{display:flex;gap:9px;align-items:center}
+.tour-top .row{gap:10px}
+#cameras{display:flex;position:absolute;left:50%;bottom:var(--pad);transform:translateX(-50%);border-radius:36px;padding:5px;gap:3px;pointer-events:auto}
+#cameras button{height:40px;padding:0 18px;gap:7px}
+#cameras :is(i,svg){width:18px;height:18px}
+#cameras button.on{background:var(--ink);color:white}
+.full .shade{background:linear-gradient(#09233161,transparent 22%,transparent 78%,#0a20333b)}
+.full .tools{bottom:var(--pad);top:auto}
+body.full{touch-action:pan-y pinch-zoom}
+.full #view{height:100%}
+#tour:not([hidden]) .tour-top,#tour:not([hidden]) #cameras button{animation:reveal .44s var(--soft)}
 @media(min-width:851px) and (max-height:760px){
 :root{--room:15px;--pad:26px}
 .panel{padding:21px 24px;top:55%}
 header{top:16px}
-#design{--controls:244px}.options button{height:80px}
+#design{--controls:247px}.options button{height:80px}
 nav button{height:35px}
 h1,h2{font-size:29px}
 .shapes button{height:64px}
@@ -184,6 +231,22 @@ nav button{width:100%;justify-content:start;padding:0 20px}
 #design .panel>*{flex-shrink:0}
 #design .tabs,#design .total{margin:0}
 #design .total{padding-top:12px}
+#design .total .row{font-size:13px}
+#design .total .price{font-size:clamp(18px,5.2vw,23px);letter-spacing:-.045em}
+.view-link{position:static;height:33px;width:36px;flex-shrink:0;font-size:0;padding:0;gap:0}
+#ranges .range-name svg{display:none}
+#ranges output{min-width:0;padding:3px 6px;font-size:13px}
+#ranges output span{font-size:12px}
+#cameras{bottom:max(20px,env(safe-area-inset-bottom));max-width:96vw;padding:4px}
+#cameras button{font-size:13px;padding:0 12px;gap:5px}
+.tour-top .row{gap:6px}
+.tour-top #leave{width:40px;padding:0}
+.tour-top .logo{font-size:26px;gap:6px}
+.tour-top .logo svg{width:29px}
+.full .tools{bottom:auto;top:74px}
+#brief{padding:0 13px}
+.full #view{height:100%}
+
 #design .tabs{gap:8px}
 .tabs button span{width:23px;height:23px;font-size:12px}
 #ranges{padding:0}
@@ -222,9 +285,11 @@ footer{flex-wrap:wrap;gap:15px}footer span{display:none}footer .logo{width:100%;
 #ranges label{height:40px}
 #extras button small{line-height:1.1}
 }
-@media(max-width:360px){.tabs button{font-size:13px;gap:4px}.shapes,.options{gap:5px}.shapes button,.options button{font-size:11px}.total strong{font-size:19px}}
+@media(max-width:360px){#cameras button{padding:0 8px}#design .total .price{font-size:17px}.view-link{width:30px;height:30px}#design .total .row{font-size:12px}.tabs button{font-size:13px;gap:4px}.shapes,.options{gap:5px}.shapes button,.options button{font-size:11px}.total strong{font-size:19px}}
 @media(min-width:851px) and (max-height:690px){
-#design{--controls:222px}#design .panel{padding-block:16px}.options button{height:74px}
+#design{--controls:231px}#design .panel{padding-block:16px}.options button{height:74px}
 #design .tabs{margin:10px 0}#design .total{margin:12px 0;padding-top:10px}
 }
+@media(min-width:851px) and (max-width:1050px){.price{font-size:22px}.view-link{padding:0 10px}}
+@media(max-width:850px) and (max-height:510px){.full .tools{top:55px}#cameras{bottom:6px}#cameras button{height:32px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

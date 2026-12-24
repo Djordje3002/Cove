@@ -26,7 +26,8 @@ function drawFlat(shape,tile,stone){
  c.fillStyle=phase<1.55?'#654737':rgb([.55,.58,.58],1-dusk*.5);c.fillRect(0,0,width,height)
  path(depth);c.fillStyle=phase<1.55?'#946e50':rgb([.82,.85,.85],1-dusk*.5);c.fill()
  path(.08+(depth-.08)*(1-fill));c.clip()
- const top=project(0,-b)[1],bottom=project(0,b)[1],h=bottom-top
+ const bounds=[project(a,b)[1],project(-a,b)[1],project(a,-b)[1],project(-a,-b)[1]]
+ const top=Math.min(...bounds),bottom=Math.max(...bounds),h=bottom-top
  const g=c.createLinearGradient(0,top,0,bottom)
  g.addColorStop(0,rgb(tile,.45-dusk*.23));g.addColorStop(.4,rgb(tile,.88-dusk*.35));g.addColorStop(1,rgb(tile,1.09-dusk*.52))
  c.fillStyle=g;c.globalAlpha=fill;c.fillRect(0,top,width,h)
@@ -35,7 +36,7 @@ function drawFlat(shape,tile,stone){
   const x=Math.sin(y*.23+clock)*5+Math.sin(y*.6+clock*2)*2
   c.drawImage(texture,60+x*3,40+y/h*830+4*Math.sin(y*.3+clock),1540,12,0,top+y,width,2.2)
   c.globalAlpha=fill*(.42-.37*y/h)
-  c.drawImage(dusk>.5?night:day,30+x*3,Math.max(1,448-y/h*395+x),1580,5,0,top+y,width,2.2)
+  c.drawImage(photos[activeScene][dusk>.5?1:0],30+x*3,Math.max(1,448-y/h*395+x),1580,5,0,top+y,width,2.2)
   c.globalAlpha=fill*(.49-dusk*.3)
  }
  c.globalAlpha=stairs*.29
@@ -63,6 +64,10 @@ function drawFlat(shape,tile,stone){
   g.addColorStop(0,'white');g.addColorStop(1,'#a0ffff00');c.fillStyle=g
   c.globalAlpha=fill*(jet?jets:lamps*(.1+.8*dusk));c.fillRect(x-r,y-r,r*2,r*2)
  }
- c.globalAlpha=1;c.fillStyle='#abb9bf';c.fillRect(0,top,width,h*cover)
+ if(cover>0){
+  c.globalAlpha=1;c.fillStyle='#abb9bf';c.beginPath()
+  for(const [x,z] of [[-a,-b],[a,-b],[a,b*(cover*2-1)],[-a,b*(cover*2-1)]])c.lineTo(...project(x,z))
+  c.fill()
+ }
  c.restore()
 }

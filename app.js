@@ -1,4 +1,12 @@
 const icons={
+ camera:'M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ sheet:'M5 3h14v18H5ZM8 8h8M8 12h8M8 16h5',
+ terrace:'M2 17h20L18 8H6ZM8 4h8',
+ corner:'M2 11l11-6 9 6-12 7zM2 15l8 7 12-7',
+ aerial:'M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4M8 9h8v6H8Z',
+ len:'M3 6v12M21 6v12M3 12h18M7 9l-3 3 3 3m10-6 3 3-3 3',
+ wid:'M4 16l4 4M16 4l4 4M6 18 18 6M6 13v5h5m2-12h5v5',
+ depth:'M2 5q2-2 5 0t5 0 5 0 5 0M12 10v10m-4-4 4 4 4-4',
  sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5 M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0',
  moon:'M20.9 13a9 9 0 0 1-10-10 9.1 9.1 0 1 0 10 10Z',
  ruler:'M2 16 16 2l6 6L8 22ZM6 12l3 3m0-6 2 2m1-5 3 3',
@@ -25,7 +33,7 @@ const names=['Rectangle','Rounded','Oval','L-shape'],finishes=['Lagoon','Cobalt'
 const items=[['stairs','Entry steps',1600,'steps'],['lamps','Underwater lights',1200,'bulb'],['jets','Massage jets',2400,'jet'],['cover','Automatic cover',5200,'cover']]
 const money=v=>'£'+Math.round(v).toLocaleString('en-GB')
 const metres=v=>Number(v.toFixed(1))+' m'
-let target={phase:4,dusk:0,full:0},current={},total=0,tab=0,mode=0,step=0,timer=0,saved=null
+let target={phase:4,dusk:0,full:0,corner:0,overhead:0},current={},total=0,tab=0,mode=0,step=0,timer=0,saved=null
 const key='cove-design-v1'
 function valid(d){return d && ranges.every(([k,n,min,max,s])=>typeof d[k]==='number'&&d[k]>=min&&d[k]<=max&&Math.abs(d[k]/s-Math.round(d[k]/s))<.001)&&[names,finishes,rims].every((v,i)=>v[d[['shape','tile','rim'][i]]]&&Number.isInteger(d[['shape','tile','rim'][i]]))&&items.every(([k])=>typeof d[k]==='boolean')}
 function load(d){if(valid(d))for(const k in defaults)data[k]=d[k]}
@@ -61,7 +69,7 @@ tabs.forEach((button,i)=>button.onclick=()=>scrollToStep(i))
 $$('.shapes button').forEach((b,i)=>b.onclick=()=>{data.shape=i;update();ripple(-1.5,-.35,1.8)})
 for(const [id,name,min,max,stepSize] of ranges){
  let label=document.createElement('label')
- label.innerHTML='<div class="row between">'+name+'<output></output></div><input aria-label="'+name+' in metres" type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+stepSize+'">'
+ label.innerHTML='<div class="row between"><span class="range-name">'+icon(id)+name+'</span>'+'<output></output></div><input aria-label="'+name+' in metres" type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+stepSize+'">'
  $('#ranges').append(label)
  const input=$('#'+id)
  input.oninput=()=>{data[id]=Number(input.value);update()}
@@ -115,16 +123,76 @@ function dimensions(){
  $('#dims').style.opacity=measure?1:0
 }
 $('#ruler').onclick=()=>{measure=!measure;dimensions()}
-function expand(){
- const full=document.body.classList.toggle('full')
- target.full=+full
- $('#expand').innerHTML=icon(full?'shrink':'expand')
- $('#expand').title=full?'Exit preview':'Expand preview'
- $('#expand').setAttribute('aria-label',$('#expand').title)
- dimensions()
+let tourState, angle=0, cameraRequest=0
+const cameras=$$('[data-camera]')
+async function setCamera(n){
+ const request=++cameraRequest
+ try{
+  if(n)await Promise.all(photos[n].map(img=>img.decode()))
+  if(request!==cameraRequest)return
+  useScene(n)
+ }catch{
+  notice('View unavailable. Try again.')
+  return
+ }
+ angle=n
+ target.corner=+(n===1)
+ target.overhead=+(n===2)
+ cameras.forEach((b,i)=>select(b,i===n))
 }
-$('#expand').onclick=expand
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&target.full)expand()})
+function openTour(startAngle=0){
+ if(target.full)return
+ tourState={focus:document.activeElement,measure,cover:target.cover,phase:target.phase,playing:!!timer}
+ if(timer)stopPlayback()
+ target.full=1
+ target.phase=4
+ target.cover=0
+ measure=false
+ dimensions()
+ document.body.classList.add('full')
+ $('#tour').hidden=false
+ $('#expand').hidden=true
+ setCamera(startAngle)
+ $('#leave').focus({preventScroll:true})
+}
+function closeTour(){
+ if(!target.full)return
+ setCamera(0)
+ target.full=0
+ target.cover=tourState.cover
+ target.phase=tourState.phase
+ measure=tourState.measure
+ dimensions()
+ document.body.classList.remove('full')
+ $('#tour').hidden=true
+ $('#expand').hidden=false
+ tourState.focus?.focus({preventScroll:true})
+ if(tourState.playing)run()
+}
+cameras.forEach((b,i)=>b.onclick=()=>setCamera(i))
+$('#inspect').onclick=()=>openTour(1)
+$('#finished').onclick=()=>openTour(1)
+$('#expand').onclick=()=>openTour(0)
+$('#leave').onclick=closeTour
+$('#brief').onclick=summary
+document.addEventListener('keydown',e=>{
+ if(!target.full||dialog.open)return
+ if(e.key==='Escape')closeTour()
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault()
+  setCamera((angle+(e.key==='ArrowLeft'?2:1))%3)
+ }
+})
+let swipe
+window.addEventListener('pointerdown',e=>{
+ swipe=target.full&&!dialog.open&&!e.target.closest('button,dialog')?[e.clientX,e.clientY]:null
+})
+window.addEventListener('pointerup',e=>{
+ if(!swipe||!target.full||dialog.open)return
+ const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1]
+ if(Math.abs(dx)>Math.max(50,Math.abs(dy)*1.35))setCamera((angle+(dx<0?1:2))%3)
+ swipe=null
+})
 let toastTimer
 function notice(msg){
  clearTimeout(toastTimer)
@@ -144,6 +212,7 @@ const steps=[
 const play=$('#play')
 function setStep(n){
  step=n;target.phase=n
+ $('#finished').hidden=n!==4
  $$('#steps button').forEach((b,i)=>select(b,i===n))
 }
 function stopPlayback(){
@@ -154,7 +223,7 @@ function run(){
  if(timer)return stopPlayback()
  if(step===4)setStep(0)
  play.innerHTML=icon('pause')+'Pause construction'
- timer=setInterval(()=>{setStep(step+1);if(step===4)stopPlayback()},2300)
+ timer=setInterval(()=>{setStep(step+1);if(step===4)stopPlayback()},1700)
 }
 steps.forEach(([s,t],i)=>{
  const b=document.createElement('button')
@@ -189,7 +258,7 @@ $$('[data-go]').forEach(b=>b.onclick=()=>scrollToStep([0,3,4][Number(b.dataset.g
 $('#scroll').onclick=()=>scrollToStep(Math.min(4,page+1))
 function onScroll(){
  const unit=stops[0].getBoundingClientRect().height
- if(!unit)return
+ if(!unit||target.full)return
  const nextPage=Math.max(0,Math.min(4,Math.round(scrollY/unit)))
  document.body.classList.toggle('end',$('footer').getBoundingClientRect().top<innerHeight-38)
  if(page===nextPage)return
@@ -223,6 +292,7 @@ dialog.onclick=e=>{if(e.target===dialog){let r=dialog.getBoundingClientRect();if
 $('#info').onclick=()=>modal('About the estimate','<p>This concept uses sample UK pricing. Your estimate combines a base build cost with the surface area, depth, shape, finishes and extras you choose.</p><p>The range allows for installation differences. A site survey would be needed for a quote.</p>')
 $('#faq').onclick=$('#faq2').onclick=()=>modal('FAQs',[
  ['How do I try a design?','Scroll through Shape, Finish and Extras or select a numbered step. Your choices stay in place when you go back. Touch the water to create ripples. Use the moon to preview lighting at dusk.'],
+ ['How do I see other angles?','Select Views or View my design. Choose Terrace, Corner or Overhead, swipe sideways or use the left and right keys. The cover opens for inspection. Select Design summary to download that view.'],
  ['Is the price a quote?','The build and heating figures use illustrative rates in pounds. Actual costs depend on the site, energy tariff and installation details.'],
  ['How accurate is the preview?','The terrace view fits the pool to your screen. Use the dimension labels for measurements. The seasonal view shows an example cover even if it is not in your estimate.'],
  ['Where is my design saved?','Save design keeps your latest selection in this browser. Download a design summary to keep a separate copy.']
@@ -235,16 +305,19 @@ function summary(){
  $('#store').onclick=save
  $('#download').onclick=()=>{
   const a=document.createElement('a')
-  const c=document.createElement('canvas');c.width=1600;c.height=1440
+  const c=document.createElement('canvas');c.width=1600
   const g=c.getContext('2d')
+  const scene=photos[activeScene][target.dusk?1:0]
+  const h=Math.round(1600*height/width)
+  const photoHeight=h
+  c.height=photoHeight+640
   g.fillStyle='#faf9f5';g.fillRect(0,0,c.width,c.height)
-  const scale=1600/width,h=Math.max(800,height*scale)
-  const offset=Math.min(0,800-h)
-  g.save();g.beginPath();g.rect(0,0,1600,800);g.clip()
-  const sc=Math.max(1600/day.naturalWidth,h*1.12/day.naturalHeight)
-  const w=day.naturalWidth*sc,ih=day.naturalHeight*sc
-  g.drawImage(target.dusk?night:day,(1600-w)*(small?.36:.41),offset-.115*h+(1.12*h-ih)*.51,w,ih)
+  const offset=0
+  g.save();g.beginPath();g.rect(0,0,1600,photoHeight);g.clip()
+  const [x,y,w,ih]=backgroundRect(scene,activeScene,1600,h)
+  g.drawImage(scene,x,y+offset,w,ih)
   g.drawImage(gl?canvas:ctx.canvas,0,offset,1600,h);g.restore()
+  g.translate(0,photoHeight-800)
   g.fillStyle='#102d37';g.font='bold 56px Helvetica';g.fillText('Cove   /   Your pool',72,900)
   g.font='36px Helvetica';g.textAlign='right';g.fillText(price,1528,900);g.textAlign='left'
   rows.forEach(([k,v],i)=>{g.fillStyle='#597177';g.fillText(k,72,985+i*62);g.fillStyle='#102d37';g.fillText(v,458,985+i*62,1060)})
@@ -257,7 +330,7 @@ function save(){
  try{localStorage.setItem(key,JSON.stringify(data));saved={...data};notice('Design saved in this browser')}
  catch{summary();$('#store').textContent='Browser storage unavailable';$('#store').disabled=true}
 }
-$('#save').onclick=save;$('#review').onclick=()=>tab<2?scrollToStep(tab+1):summary()
+$('#save').onclick=save;$('#review').onclick=()=>tab<2?scrollToStep(tab+1):openTour(1)
 choose(0);theme(false);season();update();setStep(4);stopPlayback();onScroll();dimensions()
 current={...target}
 start().catch(e=>{console.error(e);notice('Preview unavailable. Reload to try again.')})

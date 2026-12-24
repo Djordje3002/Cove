@@ -10,7 +10,7 @@ void main(){
 const frag=`precision highp float;
 varying vec2 uv;
 uniform sampler2D sun,moon,water;
-uniform vec4 camera,form,shape,opts,light;
+uniform vec4 camera,form,shape,opts,light,lens;
 uniform vec3 tile,stone;
 uniform vec2 imgScale,imgOffset;
 uniform float time,phase,cover;
@@ -31,14 +31,20 @@ float box(vec2 p,vec2 b,float r){
 float sdf(vec2 p){
  float a=box(p,size,.045);
  float b=box(p,size,min(size.x,size.y)*.57);
- float c=(length(p/size)-1.)*size.y;
- float d=max(a,-box(p-size*.54,size*vec2(.78,.57),.06));
+ vec2 q=p/size;
+ float c=(length(q)-1.)*length(q)/max(.001,length(q/size));
+ if(length(q)<.001)c=-size.y;
+ // A union keeps the distance positive across the entire open corner.
+ float arm=box(p+size*vec2(0.,.515),size*vec2(1.,.485),.046);
+ float leg=box(p+size*vec2(.62,0.),size*vec2(.38,1.),.046);
+ float d=min(arm,leg);
  return dot(shape,vec4(a,b,c,d));
 }
 vec2 plane(float h){
  vec2 u=uv-camera.xy;
- float z=(u.y-h*.132)/(camera.w+K*u.y);
- return vec2((u.x*(1.-K*z)-drift*z)/camera.z,z);
+ float z=(u.y-h*lens.z)/max(.001,camera.w+K*u.y);
+ float x=(u.x*(1.-K*z)-drift*z)/camera.z;
+ return vec2(lens.x*x+lens.y*z,lens.x*z-lens.y*x);
 }
 vec3 photo(vec2 u){
  vec2 tc=u*imgScale+imgOffset;
@@ -139,6 +145,7 @@ void main(){
  pool=mix(pool,mix(pool,vec3(.72,.985,.97),.46)*stepLight,steps);
  pool*=.72+.28*smoothstep(.0,.25,-border);
  pool*=mix(vec3(1.),vec3(.13,.35,.52),dusk);
+ pool*=1.-.14*(depth-1.);
  float beams=0.;
  for(int i=0;i<3;i++){
    vec2 l=surface-vec2(float(i-1)*size.x*.69,-size.y);
@@ -149,7 +156,7 @@ void main(){
  rip+=.003*vec2(sin(p.y*57.+w.x),sin(p.y*119.+w.y*3.));
  vec2 reflectUV=vec2(uv.x,.98-uv.y)+rip;
  vec3 reflected=photo(reflectUV);
- float fresnel=sat(.31-.24*surface.y/size.y+.065*w.y);
+ float fresnel=sat(.31-.24*dot(surface,lens.yx)/size.y+.065*w.y)*mix(1.,.08,lens.w);
  pool=mix(pool,reflected,fresnel*(.86+dusk*.27));
  pool+=vec3(1.,.99,.93)*pow(sat((w.x*.7+w.y*.46)*.54),9.)*.64*(1.-dusk*.92);
  float sunStripe=exp(-pow(abs(surface.x+size.x*.32+.12*surface.y),2.)*.68);
@@ -166,6 +173,24 @@ void main(){
 }`
 let gl=canvas.getContext('webgl',{alpha:true,antialias:false,preserveDrawingBuffer:true,premultipliedAlpha:false})
 let prog,loc={},ctx
+const photos=[[day,night],[$('#corner'),$('#cornerNight')],[$('#aerial'),$('#aerialNight')]]
+const backgroundLayers=[$('#angleCorner'),$('#angleAerial')]
+let activeScene=0
+const imagesGL=new Map()
+function bindPhoto(img,unit){
+ gl.activeTexture(gl.TEXTURE0+unit)
+ if(imagesGL.has(img)){gl.bindTexture(gl.TEXTURE_2D,imagesGL.get(img));return}
+ const tex=gl.createTexture()
+ gl.bindTexture(gl.TEXTURE_2D,tex)
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img)
+ for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE)
+ for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR)
+ imagesGL.set(img,tex)
+}
+function useScene(n){
+ activeScene=n
+ if(gl && prog)photos[n].forEach(bindPhoto)
+}
 function setup(){
  if(!gl) return fallback()
  try{
@@ -181,12 +206,9 @@ function setup(){
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b)
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
  let x=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(x);gl.vertexAttribPointer(x,2,gl.FLOAT,false,0,0)
- for(const k of ['camera','form','shape','opts','light','tile','stone','imgScale','imgOffset','time','phase','cover','drops','sun','moon','water'])loc[k]=gl.getUniformLocation(prog,k)
+ for(const k of ['camera','form','shape','opts','light','lens','tile','stone','imgScale','imgOffset','time','phase','cover','drops','sun','moon','water'])loc[k]=gl.getUniformLocation(prog,k)
  ;[day,night,texture].forEach((img,i)=>{
-  gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img)
-  for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE)
-  for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR)
+  bindPhoto(img,i)
   gl.uniform1i(loc[['sun','moon','water'][i]],i)
  })
  }catch(e){console.warn(e);fallback()}
@@ -207,7 +229,7 @@ function resize(){
  const c=gl?canvas:ctx?.canvas
  if(c){c.width=Math.round(width*ratio);c.height=Math.round(height*ratio)}
 }
-let clock=0,prev=0,cam,form,delta=0
+let clock=0,prev=0,cam,form,lens
 const drops=new Float32Array(24)
 let dropIndex=0,lastDrop=-1
 function ripple(x,y,power=1){
@@ -216,14 +238,51 @@ function ripple(x,y,power=1){
 }
 function pointer(e,force){
  if(!cam||e.target.closest('button,.panel,dialog,footer,nav')||(!force&&(clock-lastDrop<.16||e.pointerType==='touch')))return
- let y=e.clientY/height-cam[1],z=y/(cam[3]+form[2]*y),x=((e.clientX/width-cam[0])*(1-form[2]*z)-form[3]*z)/cam[2]
+ const y=e.clientY/height-cam[1],v=(y-.082*lens[2])/(cam[3]+form[2]*y)
+ const u=((e.clientX/width-cam[0])*(1-form[2]*v)-form[3]*v)/cam[2]
+ const x=lens[0]*u+lens[1]*v,z=lens[0]*v-lens[1]*u
  if(Math.abs(x)<form[0]&&Math.abs(z)<form[1]){ripple(x,z,force?1.65:.55);lastDrop=clock}
 }
 window.addEventListener('pointerdown',e=>pointer(e,true))
 window.addEventListener('pointermove',e=>pointer(e,false))
 function project(x,z,h=0){
- const v=1-form[2]*z
- return [(cam[0]+(cam[2]*x+form[3]*z)/v)*width,(cam[1]+(cam[3]*z+h*.132)/v)*height]
+ const u=lens[0]*x-lens[1]*z,v=lens[1]*x+lens[0]*z
+ const scale=1-form[2]*v
+ return [(cam[0]+(cam[2]*u+form[3]*v)/scale)*width,(cam[1]+(cam[3]*v+h*lens[2])/scale)*height]
+}
+// View-space fit for the two inspection cameras. The editing camera uses a
+// continuous scale curve so every half-metre increment changes the footprint.
+function composeCamera(len,wid,f,corner,overhead){
+ const portrait=width<height
+ const yaw=corner*(portrait?.94:.36)+overhead*(portrait?Math.PI/2:0)
+ const c=Math.cos(yaw),s=Math.sin(yaw)
+ const front=Math.max(0,1-corner-overhead)
+ const k=.042*front+.041*corner
+ const sx=f*.638*Math.pow(len/8,.54)/len
+ const sy=.232*Math.pow(wid/4,.69)/wid
+ cam=[f*.517,.654,sx,sy]
+ form=[len/2,wid/2,k,-.006*f*front]
+ lens=[c,s,.112*front+.09*corner,overhead]
+ if(front>.99999)return
+ const a=len/2+.29,b=wid/2+.29
+ const xx=[],yy=[]
+ for(const i of [-a,a])for(const j of [-b,b]){
+  const u=c*i-s*j,v=s*i+c*j
+  xx.push(u/(1-k*v));yy.push(v/(1-k*v))
+ }
+ const span=d=>Math.max(...d)-Math.min(...d)
+ const mid=d=>(Math.max(...d)+Math.min(...d))/2
+ const tilt=1-.48*corner
+ const pixels=Math.min(width*(portrait?.88:.79)/span(xx),height*(.59-.095*corner)/(span(yy)*tilt))
+ const ax=pixels/width,ay=pixels*tilt/height
+ const angled=[.5-mid(xx)*ax,.51+.071*corner-mid(yy)*ay,ax,ay]
+ cam=cam.map((v,i)=>v*front+angled[i]*(1-front))
+}
+function backgroundRect(img,scene,w,h){
+ const top=scene?0:-.115*h,wh=scene?h:1.12*h
+ const scale=Math.max(w/img.naturalWidth,wh/img.naturalHeight)
+ const W=img.naturalWidth*scale,H=img.naturalHeight*scale
+ return [(w-W)*(scene?.5:small?.36:.41),top+(wh-H)*(scene?.5:small?.52:.51),W,H]
 }
 function frame(now){
  const dt=Math.min(.06,Math.max(0,(now-prev)*.001));prev=now
@@ -232,18 +291,20 @@ function frame(now){
  if(reduce.matches)mix=1
  for(let k in current){
    const v=target[k]-current[k]
-   current[k]=Math.abs(v)<.0001?target[k]:current[k]+v*(!reduce.matches && (k==='phase'||k==='dusk'||k==='cover')?1-Math.exp(-dt*3.8):mix)
+   current[k]=Math.abs(v)<.0001?target[k]:current[k]+v*(!reduce.matches && (['phase','dusk','cover','corner','overhead','full'].includes(k))?1-Math.exp(-dt*3.8):mix)
  }
  const {len,wid,depth,dusk,phase,cover,full,stairs,lamps,jets}=current
  const f=available+(1-available)*full
- const sx=f*.092/Math.max(1,Math.pow(len/8.35,.86),Math.pow(wid/4,.28))
- const sy=(small?.069:.066)/Math.max(1,Math.pow(wid/4.12,.87))
- cam=[f*.524,.657,sx,sy]
- form=[len/2,wid/2,.086/Math.max(1,wid/4),-.017*f]
- night.style.opacity=dusk
+ composeCamera(len,wid,f,current.corner,current.overhead)
+ for(const pair of photos)pair[1].style.opacity=dusk
+ backgroundLayers[0].style.opacity=current.corner/Math.max(1-current.overhead,.0001)
+ backgroundLayers[1].style.opacity=current.overhead
  const label=(id,x,y)=>{const a=$(id);a.style.left=x+'px';a.style.top=y+'px'}
  let a=project(current.s3*-.59*len/2,wid/2),b=project(-len/2,0)
- label('#long',a[0],a[1]+(small?18:28));label('#wide',Math.max(29,b[0]-(small?9:28)),b[1])
+ const dx=lens[1]*26,dy=lens[0]*23
+ const bound=(v,limit)=>Math.min(limit-30,Math.max(30,v))
+ label('#long',bound(a[0]-dx,width),bound(a[1]+dy,height))
+ label('#wide',bound(b[0]-dy,width),bound(b[1]-dx,height))
  const shape=[current.s0,current.s1,current.s2,current.s3]
  const palette=(list,id)=>[0,1,2].map(i=>list.reduce((v,c,n)=>v+current[id+n]*c[i],0))
  const tile=palette(tiles,'t'),stone=palette(stones,'r')
@@ -251,13 +312,13 @@ function frame(now){
    gl.viewport(0,0,canvas.width,canvas.height)
    gl.clear(gl.COLOR_BUFFER_BIT)
    gl.enable(gl.SCISSOR_TEST)
-   gl.scissor(0,0,canvas.width,Math.ceil(canvas.height*.6))
+   gl.scissor(0,0,canvas.width,Math.ceil(canvas.height*(current.corner+current.overhead>.001?1:.59)))
    gl.uniform4fv(loc.camera,cam);gl.uniform4fv(loc.form,form);gl.uniform4fv(loc.shape,shape)
    gl.uniform4f(loc.opts,depth,0,0,0);gl.uniform4f(loc.light,dusk,lamps,stairs,jets)
    gl.uniform3fv(loc.tile,tile);gl.uniform3fv(loc.stone,stone)
-   const s=Math.max(width/day.naturalWidth,height*1.12/day.naturalHeight)
-   let u=width/(day.naturalWidth*s),v=height/(day.naturalHeight*s)
-   gl.uniform2f(loc.imgScale,u,v);gl.uniform2f(loc.imgOffset,(1-u)*(small?.36:.41),.115*v+(1-1.12*v)*(small?.52:.51))
+   gl.uniform4fv(loc.lens,lens)
+   const [x,y,w,h]=backgroundRect(photos[activeScene][0],activeScene,width,height)
+   gl.uniform2f(loc.imgScale,width/w,height/h);gl.uniform2f(loc.imgOffset,-x/w,-y/h)
    gl.uniform1f(loc.time,clock);gl.uniform1f(loc.phase,phase);gl.uniform1f(loc.cover,cover);gl.uniform4fv(loc.drops,drops)
    gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST)
  }else drawFlat(shape,tile,stone)
@@ -265,7 +326,7 @@ function frame(now){
 }
 async function start(){
  await Promise.all([texture,day,night].map(x=>x.decode()))
- setup();resize();ripple(-1.1,.1,1.45);new ResizeObserver(resize).observe(view)
+ setup();useScene(activeScene);resize();ripple(-1.1,.1,1.45);new ResizeObserver(resize).observe(view)
  window.addEventListener('resize',resize)
  requestAnimationFrame(frame)
 }
