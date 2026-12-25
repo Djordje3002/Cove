@@ -1,10 +1,14 @@
 # Cove · Interactive pool designer
 
-[**Open the live designer**](https://djordje3002.github.io/Cove/) · [Run locally](#run-locally) · [How the water works](#how-the-water-works)
+[**Design a pool](https://djordje3002.github.io/Cove/) · [Water shader](#how-the-water-works) · [Run locally](#run-locally) · [Source files](#project-files)
 
-Cove lets you design a swimming pool on a Mediterranean terrace and watch it take shape. Tap the water to send ripples across the surface, switch to dusk to inspect the lighting, or replay construction from the first outline to the final fill.
+Change the outline of a pool and watch the steps, waterline and reflections follow it. The same design drives the construction replay, three camera views and a downloadable estimate. JavaScript handles the configuration, and a WebGL fragment shader renders the water.
 
-[![Sunlight refracting through the pool water texture used by Cove](water.jpg)](https://djordje3002.github.io/Cove/)
+[![Cove’s rounded pool with a jade finish, entry steps and a ripple on the terrace](pool.jpg)](https://djordje3002.github.io/Cove/)
+
+*The preview uses Cove’s Canvas 2D fallback. In the WebGL demo, tap the surface and watch the reflected villa bend around the ripples.*
+
+**Try one change across three views.** Choose an L-shaped pool, open **Views** and switch from **Terrace** to **Overhead**. Return to the designer and change the length. The same dimensions feed both views and the estimate.
 
 ## Try a design
 
@@ -99,9 +103,9 @@ Open the resulting `Cove.html` directly in a browser. The script embeds the styl
 
 Additional camera backgrounds are stored in `corner.jpg`, `corner-dusk.jpg`, `aerial.jpg` and `aerial-dusk.jpg`.
 
-## Publish with GitHub Pages
+## Static hosting
 
-This repository serves the root of `main`. In **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/(root)**, then save. Keep the asset paths relative so the site also works under a project URL. Push changes to the same branch to update the demo.
+GitHub Pages serves the root of `main`. Keep the camera backgrounds, scripts and water texture at their relative paths when deploying a copy.
 
 ## Scope and estimates
 
