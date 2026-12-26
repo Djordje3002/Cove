@@ -1,14 +1,18 @@
-# Cove · Interactive pool designer
+<h1 align="center">Cove</h1>
 
-[**Design a pool](https://djordje3002.github.io/Cove/) · [Water shader](#how-the-water-works) · [Run locally](#run-locally) · [Source files](#project-files)
+<p align="center">Shape a pool, tap the water and watch the villa’s reflection bend around the ripples.</p>
 
-Change the outline of a pool and watch the steps, waterline and reflections follow it. The same design drives the construction replay, three camera views and a downloadable estimate. JavaScript handles the configuration, and a WebGL fragment shader renders the water.
+<p align="center"><a href="https://djordje3002.github.io/Cove/"><strong>Design a pool ↗</strong></a> &nbsp; · &nbsp; WebGL · Canvas 2D · JavaScript</p>
 
 [![Cove’s rounded pool with a jade finish, entry steps and a ripple on the terrace](pool.jpg)](https://djordje3002.github.io/Cove/)
 
-*The preview uses Cove’s Canvas 2D fallback. In the WebGL demo, tap the surface and watch the reflected villa bend around the ripples.*
+*The preview image shows the Canvas 2D fallback. Open the live demo in a WebGL browser to interact with the water shader.*
 
-**Try one change across three views.** Choose an L-shaped pool, open **Views** and switch from **Terrace** to **Overhead**. Return to the designer and change the length. The same dimensions feed both views and the estimate.
+[Water shader](#how-the-water-works) · [Run locally](#run-locally) · [Source files](#project-files)
+
+## One pool across three views
+
+Choose an **L-shaped** pool. Open **Views**, switch from **Terrace** to **Overhead**, then change the length in the designer. The outline, steps and waterline follow the same dimensions used by the construction replay and the downloadable estimate.
 
 ## Try a design
 
@@ -112,3 +116,5 @@ GitHub Pages serves the root of `main`. Keep the camera backgrounds, scripts and
 The preview scales the pool to fit the screen. Use the dimension labels for measurements. The installation estimate combines sample UK rates with approximate surface area, depth, shape, materials and extras. The heating example uses a fixed annual rate per square metre and a lower rate when a cover is selected. The seasonal animation demonstrates a cover independently of that selection.
 
 All costs are illustrative. A real project needs a site survey, engineering plans and local pricing.
+
+[Design a pool ↗](https://djordje3002.github.io/Cove/) · [More interactive projects](https://github.com/Djordje3002#03--creative-development--3d)
